@@ -99,4 +99,43 @@ public class Ejercicios {
         return resultado;
     }
 
+    //
+     public static String validarContrasena(String contrasena) {
+        if (contrasena == null) {
+            contrasena = "";
+        }
+
+        boolean tieneMayuscula = false;
+        boolean tieneMinuscula = false;
+        boolean tieneNumero = false;
+
+        for (char c : contrasena.toCharArray()) {
+            if (Character.isUpperCase(c)) {
+                tieneMayuscula = true;
+            } else if (Character.isLowerCase(c)) {
+                tieneMinuscula = true;
+            } else if (Character.isDigit(c)) {
+                tieneNumero = true;
+            }
+        }
+
+        List<String> errores = new ArrayList<>();
+        if (contrasena.length() < 8) {
+            errores.add("debe tener mínimo 8 caracteres");
+        }
+        if (!tieneMayuscula) {
+            errores.add("falta una letra mayúscula");
+        }
+        if (!tieneMinuscula) {
+            errores.add("falta una letra minúscula");
+        }
+        if (!tieneNumero) {
+            errores.add("falta un número");
+        }
+
+        if (errores.isEmpty()) {
+            return "Válida";
+        }
+        return "No válida: " + String.join(", ", errores);
+    }
 }
