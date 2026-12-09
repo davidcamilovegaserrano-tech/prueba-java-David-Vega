@@ -61,4 +61,24 @@ public class Ejercicios {
         return true;
     }
 
+
+    public static Map<String, Integer> contarPalabras(String texto) {
+        // LinkedHashMap conserva el orden en que aparecen las palabras
+        Map<String, Integer> conteo = new LinkedHashMap<>();
+        if (texto == null || texto.isBlank()) {
+            return conteo;
+        }
+
+        // Se separa por cualquier cosa que no sea letra o número (espacios, comas, puntos...)
+        String[] palabras = texto.toLowerCase().trim().split("[^\\p{L}\\p{N}]+");
+
+        for (String palabra : palabras) {
+            if (palabra.isEmpty()) {
+                continue;
+            }
+            conteo.put(palabra, conteo.getOrDefault(palabra, 0) + 1);
+        }
+        return conteo;
+    }
+
 }
