@@ -9,6 +9,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
+
 public class Ejercicios {
 
     public static String estadisticas(int[] numeros) {
@@ -40,4 +41,24 @@ public class Ejercicios {
         return String.format(Locale.US, "Mayor: %d | Menor: %d | Promedio: %.2f | Pares: %d",
                 mayor, menor, promedio, pares);
     }
+
+    public static boolean esPalindromo(String texto) {
+        if (texto == null) {
+            return false;
+        }
+
+        String limpio = texto.replaceAll("\\s+", "").toLowerCase();
+
+        int izquierda = 0;
+        int derecha = limpio.length() - 1;
+        while (izquierda < derecha) {
+            if (limpio.charAt(izquierda) != limpio.charAt(derecha)) {
+                return false;
+            }
+            izquierda++;
+            derecha--;
+        }
+        return true;
+    }
+
 }
