@@ -138,4 +138,35 @@ public class Ejercicios {
         }
         return "No válida: " + String.join(", ", errores);
     }
+
+    public static void main(String[] args) {
+        System.out.println("=== 1.1 Estadísticas de un arreglo ===");
+        int[] arreglo = {4, 9, 2, 7, 10};
+        System.out.println(Arrays.toString(arreglo) + "  ->  " + estadisticas(arreglo));
+
+        System.out.println();
+        System.out.println("=== 1.2 Palíndromo ===");
+        String[] textos = {"Anita lava la tina", "Java"};
+        for (String t : textos) {
+            System.out.println("\"" + t + "\"  ->  " + esPalindromo(t));
+        }
+
+        System.out.println();
+        System.out.println("=== 1.3 Contador de palabras ===");
+        String frase = "El perro y el gato";
+        System.out.println("\"" + frase + "\"  ->  " + contarPalabras(frase));
+
+        System.out.println();
+        System.out.println("=== 1.4 Eliminar duplicados ===");
+        int[] conRepetidos = {3, 1, 3, 2, 1, 5};
+        System.out.println(Arrays.toString(conRepetidos) + "  ->  "
+                + Arrays.toString(eliminarDuplicados(conRepetidos)));
+
+        System.out.println();
+        System.out.println("=== 1.5 Validar contraseña ===");
+        String[] contrasenas = {"campus2026", "Campus2026"};
+        for (String c : contrasenas) {
+            System.out.println("\"" + c + "\"  ->  " + validarContrasena(c));
+        }
+    }
 }
