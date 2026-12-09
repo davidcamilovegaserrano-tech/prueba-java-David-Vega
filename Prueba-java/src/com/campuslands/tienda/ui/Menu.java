@@ -211,4 +211,80 @@ public class Menu {
         System.out.println("Valor total del inventario: " + Formato.moneda(inventario.valorTotalInventario()));
     }
 
+    private void imprimirEncabezado() {
+        System.out.printf("%-6s %-20s %-10s %12s   %s%n", "CÓDIGO", "NOMBRE", "CATEGORÍA", "PRECIO", "STOCK");
+    }
+
+    private void imprimirLista(List<producto> productos, String mensajeVacio) {
+        if (productos.isEmpty()) {
+            System.out.println(mensajeVacio);
+            return;
+        }
+        imprimirEncabezado();
+        for (producto p : productos) {
+            System.out.println(p);
+        }
+    }
+
+    private void imprimirDetalleVenta(Venta venta) {
+        for (detalleventa d : venta.getDetalles()) {
+            System.out.printf("  %-20s x%-5d %12s%n",
+                    d.getProducto().getNombre(), d.getCantidad(), Formato.moneda(d.getSubtotal()));
+        }
+        System.out.printf("  %-20s  %-5s %12s%n", "TOTAL", "", Formato.moneda(venta.getTotal()));
+    }
+
+
+    private String leerTexto(String mensaje) {
+        while (true) {
+            System.out.print(mensaje);
+            String texto = scanner.nextLine().trim();
+            if (!texto.isEmpty()) {
+                return texto;
+            }
+            System.out.println("El valor no puede estar vacío.");
+        }
+    }
+
+    private int leerEntero(String mensaje) {
+        while (true) {
+            String texto = leerTexto(mensaje);
+            try {
+                return Integer.parseInt(texto);
+            } catch (NumberFormatException e) {
+                System.out.println("Debe escribir un número entero.");
+            }
+        }
+    }
+
+    private double leerDecimal(String mensaje) {
+        while (true) {
+            // Se aceptan formatos como 3500, 3.500 o 3500,50
+            String texto = leerTexto(mensaje).replace("$", "").replace(" ", "");
+            if (texto.matches("\\d{1,3}(\\.\\d{3})+(,\\d+)?")) {
+                texto = texto.replace(".", "");
+            }
+            texto = texto.replace(",", ".");
+            try {
+                return Double.parseDouble(texto);
+            } catch (NumberFormatException e) {
+                System.out.println("Debe escribir un número válido.");
+            }
+        }
+    }
+
+    private categoria leerCategoria() {
+        categoria[] categorias = categoria.values();
+        System.out.println("Categorías:");
+        for (int i = 0; i < categorias.length; i++) {
+            System.out.println("  " + (i + 1) + ". " + categorias[i]);
+        }
+        while (true) {
+            int opcion = leerEntero("Seleccione la categoría: ");
+            if (opcion >= 1 && opcion <= categorias.length) {
+                return categorias[opcion - 1];
+            }
+            System.out.println("Categoría no válida. Elija un número del 1 al " + categorias.length + ".");
+        }
+    }
 }
