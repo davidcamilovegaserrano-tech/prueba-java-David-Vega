@@ -63,13 +63,11 @@ public class Ejercicios {
 
 
     public static Map<String, Integer> contarPalabras(String texto) {
-        // LinkedHashMap conserva el orden en que aparecen las palabras
         Map<String, Integer> conteo = new LinkedHashMap<>();
         if (texto == null || texto.isBlank()) {
             return conteo;
         }
 
-        // Se separa por cualquier cosa que no sea letra o número (espacios, comas, puntos...)
         String[] palabras = texto.toLowerCase().trim().split("[^\\p{L}\\p{N}]+");
 
         for (String palabra : palabras) {
@@ -79,6 +77,26 @@ public class Ejercicios {
             conteo.put(palabra, conteo.getOrDefault(palabra, 0) + 1);
         }
         return conteo;
+    }
+
+    
+    public static int[] eliminarDuplicados(int[] numeros) {
+        if (numeros == null) {
+            return new int[0];
+        }
+
+        // LinkedHashSet no admite repetidos y mantiene el orden de inserción
+        Set<Integer> unicos = new LinkedHashSet<>();
+        for (int n : numeros) {
+            unicos.add(n);
+        }
+
+        int[] resultado = new int[unicos.size()];
+        int i = 0;
+        for (int n : unicos) {
+            resultado[i++] = n;
+        }
+        return resultado;
     }
 
 }
