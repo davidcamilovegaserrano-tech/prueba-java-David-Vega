@@ -90,4 +90,125 @@ public class Menu {
         }
     }
 
+   
+
+    private void registrarProducto() throws ProductoDuplicadoException {
+        System.out.println("--- Registrar producto ---");
+        String codigo = leerTexto("Código: ");
+        String nombre = leerTexto("Nombre: ");
+        categoria categoria = leerCategoria();
+        double precio = leerDecimal("Precio: ");
+        int stock = leerEntero("Stock: ");
+
+        producto p = new producto(codigo, nombre, categoria, precio, stock);
+        inventario.agregarProducto(p);
+        System.out.println("Producto registrado correctamente.");
+    }
+
+    private void buscarProducto() throws ProductoNoEncontradoException {
+        System.out.println("--- Buscar producto ---");
+        String codigo = leerTexto("Código: ");
+        producto p = inventario.buscarPorCodigo(codigo);
+        imprimirEncabezado();
+        System.out.println(p);
+    }
+
+    private void listarProductos() {
+        System.out.println("--- Productos ---");
+        imprimirLista(inventario.listarProductos(), "No hay productos registrados.");
+    }
+
+    private void listarPorCategoria() {
+        System.out.println("--- Productos por categoría ---");
+        categoria categoria = leerCategoria();
+        imprimirLista(inventario.listarPorCategoria(categoria),
+                "No hay productos en la categoría " + categoria + ".");
+    }
+
+    private void actualizarStock() throws ProductoNoEncontradoException, StockInsuficienteException {
+        System.out.println("--- Actualizar stock ---");
+        String codigo = leerTexto("Código: ");
+        producto p = inventario.buscarPorCodigo(codigo);
+        System.out.println(p.getNombre() + " - stock actual: " + p.getStock());
+        int cantidad = leerEntero("Cantidad a sumar (negativo para restar): ");
+        inventario.actualizarStock(codigo, cantidad);
+        System.out.println("Stock actualizado. Nuevo stock: " + p.getStock());
+    }
+
+    private void eliminarProducto() throws ProductoNoEncontradoException {
+        System.out.println("--- Eliminar producto ---");
+        String codigo = leerTexto("Código: ");
+        producto p = inventario.buscarPorCodigo(codigo);
+        String respuesta = leerTexto("¿Seguro que desea eliminar \"" + p.getNombre() + "\"? (S/N): ");
+        if (respuesta.equalsIgnoreCase("S")) {
+            inventario.eliminarProducto(codigo);
+            System.out.println("Producto eliminado.");
+        } else {
+            System.out.println("Operación cancelada.");
+        }
+    }
+
+    private void stockBajo() {
+        System.out.println("--- Productos con stock bajo ---");
+        int minimo = leerEntero("Stock mínimo: ");
+        imprimirLista(inventario.productosConStockBajo(minimo),
+                "Ningún producto tiene stock menor a " + minimo + ".");
+    }
+
+    private void registrarVenta() throws ProductoNoEncontradoException, StockInsuficienteException {
+        System.out.println("--- Registrar venta ---");
+        // LinkedHashMap: conserva el orden en que se agregaron los productos
+        Map<String, Integer> items = new LinkedHashMap<>();
+
+        while (true) {
+            String codigo = leerTexto("Código del producto (FIN para terminar): ");
+            if (codigo.equalsIgnoreCase("FIN")) {
+                break;
+            }
+            producto p;
+            try {
+                p = inventario.buscarPorCodigo(codigo);
+            } catch (ProductoNoEncontradoException e) {
+                System.out.println(e.getMessage());
+                continue;
+            }
+            int cantidad = leerEntero("Cantidad: ");
+            if (cantidad <= 0) {
+                System.out.println("La cantidad debe ser mayor que 0.");
+                continue;
+            }
+            // Si el mismo producto se ingresa dos veces, se suman las cantidades
+            items.merge(p.getCodigo(), cantidad, Integer::sum);
+        }
+
+        if (items.isEmpty()) {
+            System.out.println("Venta cancelada: no se agregaron productos.");
+            return;
+        }
+
+        Venta venta = ventas.registrarVenta(items);
+        System.out.println();
+        System.out.println("Venta #" + venta.getNumero() + " registrada");
+        imprimirDetalleVenta(venta);
+    }
+
+    private void verVentas() {
+        System.out.println("--- Ventas realizadas ---");
+        List<Venta> lista = ventas.listarVentas();
+        if (lista.isEmpty()) {
+            System.out.println("Aún no hay ventas registradas.");
+            return;
+        }
+        for (Venta v : lista) {
+            System.out.println("Venta #" + v.getNumero() + " - " + v.getFecha().format(FORMATO_FECHA));
+            imprimirDetalleVenta(v);
+            System.out.println();
+        }
+        System.out.println("Total vendido: " + Formato.moneda(ventas.totalVendido()));
+    }
+
+    private void valorInventario() {
+        System.out.println("Valor total del inventario: " + Formato.moneda(inventario.valorTotalInventario()));
+    }
+
 }
