@@ -37,4 +37,57 @@ public class InventarioService {
         return p;
     }
 
+    public List<producto> listarProductos() {
+        return new ArrayList<>(productos.values());
+    }
+
+    public List<producto> listarPorCategoria(categoria c) {
+        List<producto> resultado = new ArrayList<>();
+        for (producto p : productos.values()) {
+            if (p.getCategoria() == c) {
+                resultado.add(p);
+            }
+        }
+        return resultado;
+    }
+
+    /**
+     * Suma la cantidad al stock (si es negativa, la resta).
+     * Nunca deja el stock en negativo.
+     */
+    public void actualizarStock(String codigo, int cantidad)
+            throws ProductoNoEncontradoException, StockInsuficienteException {
+        producto p = buscarPorCodigo(codigo);
+        int nuevoStock = p.getStock() + cantidad;
+        if (nuevoStock < 0) {
+            throw new StockInsuficienteException("No se pueden restar " + (-cantidad)
+                    + " unidades de " + p.getNombre() + ": solo hay " + p.getStock() + ".");
+        }
+        p.setStock(nuevoStock);
+    }
+
+    public void eliminarProducto(String codigo) throws ProductoNoEncontradoException {
+        producto eliminado = productos.remove(normalizar(codigo));
+        if (eliminado == null) {
+            throw new ProductoNoEncontradoException(normalizar(codigo));
+        }
+    }
+
+    public List<producto> productosConStockBajo(int minimo) {
+        List<producto> resultado = new ArrayList<>();
+        for (producto p : productos.values()) {
+            if (p.getStock() < minimo) {
+                resultado.add(p);
+            }
+        }
+        return resultado;
+    }
+
+    public double valorTotalInventario() {
+        double total = 0;
+        for (producto p : productos.values()) {
+            total += p.getPrecio() * p.getStock();
+        }
+        return total;
+    }
 }
