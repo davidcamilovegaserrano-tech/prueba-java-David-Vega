@@ -53,4 +53,15 @@ public class VentaService {
         return venta;
     }
 
+    public List<Venta> listarVentas() {
+        return new ArrayList<>(ventas);
+    }
+
+    public double totalVendido() {
+        double total = 0;
+        for (Venta v : ventas) {
+            total += v.getTotal();
+        }
+        return total;
+    }
 }
